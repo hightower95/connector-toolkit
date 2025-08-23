@@ -36,9 +36,6 @@ class ConnectorMapper(ABC):
             print(f"Aspect: {aspect.name}, Relevant text: {relevant_text_en}")
 
             if relevant_text_en:
-                if aspect.name not in connector_dict:
-                    raise ValueError(f"Aspect {aspect.name} not in connector dict for part {part.part_number}")
-
                 connector_dict[aspect.name] = relevant_aspect
                 stack.remove(relevant_text_en)
             else:

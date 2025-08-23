@@ -32,7 +32,7 @@ class test_ConnectorPartAspect(unittest.TestCase):
         self.assertEqual(self.aspect.from_name("Cadmium Plated"), self.cadmium)
 
     def test_from_short_name(self):
-        self.assertEqual(self.aspect.from_short_name("A"), self.aluminum)
+        self.assertEqual(self.aspect.get_by_code("A"), self.aluminum)
 
     def test_name_to_short_name(self):
         self.assertEqual(self.aspect.name_to_short_name("Aluminium"), "A")

@@ -56,6 +56,37 @@ class test_specification(unittest.TestCase):
                         self.fail(f"Conflict: Alternative name '{alt_name}' appears in multiple aspects.")
                     all_values[alt_name] = aspect.name
 
+    def test_spec_matches_connector(self):
+        from connector_toolkit.standards.d38999.specification import D38999Specification
+        from connector_toolkit.standards.d38999.connector import D38999Connector
+
+        spec = D38999Specification()
+        connector = D38999Connector(part_number="12345")
+
+        for aspect in spec.aspects:
+            self.assertTrue(hasattr(connector, aspect.name), f"Connector is missing aspect '{aspect.name}'")
+
+    def test_from_part_code_strict(self):
+        from connector_toolkit.standards.d38999.specification import D38999Specification, D38999_SPECIFICATION
+        from connector_toolkit.standards.d38999.connector import D38999Connector
+        from connector_toolkit.standards.config import AspectValue
+
+        spec = D38999Specification()
+
+        part_code = "D38999/26WA35SN"
+        connector = spec.parse_part_code(part_code, strict_mode=True)
+
+        self.assertIsInstance(connector, D38999Connector)
+
+        self.assertEqual(connector.shell_type.name, "Straight plug")
+        self.assertEqual(connector.material.name, "Cadmium Plated")
+        self.assertEqual(connector.shell_size.name, "G")
+        self.assertEqual(connector.contact_arrangement.name, "35")
+        self.assertEqual(connector.contact_type.name, "Socket")
+        self.assertEqual(connector.keying.name, "N")
+
+        self.assertEqual(connector.get_part_code(), part_code)
+
 class test_createFromPart(unittest.TestCase):
     def test_createFromPart(self):
         from connector_toolkit.standards import orm_mappers

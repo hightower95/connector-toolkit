@@ -31,7 +31,12 @@ class Connector:
     def from_dict(cls, part_number: str, *args, **data):
         instance = cls(part_number)
         for key, value in data.items():
-            setattr(instance, key, value)
+            if hasattr(instance, key):
+                setattr(instance, key, value)
+            else:
+                print(f"Warning: Unknown attribute {key} for {cls.__name__}")
+                # TODO - log warning
+                setattr(instance, key, value)
         return instance
     
     def __repr__(self):

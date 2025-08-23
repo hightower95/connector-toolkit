@@ -42,10 +42,14 @@ class ConnectorPartAspect:
 
         return None, None
 
-    def from_short_name(self, short_name: str) -> Optional[AspectValue]:
+    def get_by_code(self, code: str, strict_mode: bool = True) -> Optional[AspectValue]:
         for value in self.values:
-            if value.code == short_name:
+            if value.code == code:
                 return value
+    
+        if not strict_mode:
+            return AspectValue(name="unassigned", code=code)
+
         return None
     
     def from_name(self, name: str) -> Optional[AspectValue]:
@@ -68,6 +72,9 @@ class ConnectorPartAspect:
         if value:
             return value.alternative_names
         return []
+    
+    def contains(self, name: str) -> bool:
+        return self.from_name(name) is not None
     
 
 

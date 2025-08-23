@@ -32,4 +32,11 @@ for mapper in orm_mappers.mappers:
         print(connector.material)
         print(connector.material == "Cadmium Plated")
         print(connector.part_code)
+
+        
         break
+
+from connector_toolkit.standards.d38999.specification import D38999Specification
+print(D38999Specification().parse_part_code("D38999/26WA35SN", strict_mode=False))
+print(D38999Specification().parse_part_code("D38999/26QA35SN", strict_mode=False))
+print(D38999Specification().parse_part_code("D38999/26QA35SN", strict_mode=True))

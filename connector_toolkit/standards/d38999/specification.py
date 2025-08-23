@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
      from connector_toolkit.standards.d38999.connector import D38999Connector
 
@@ -8,6 +8,7 @@ from connector_toolkit.connector import Connector
 from connector_toolkit.standards.config import AspectValue
 from connector_toolkit.standards.d38999.config import materials, shell_sizes, contact_types, contact_arrangement, keyings, shell_types
 from connector_toolkit.standards.default_specification import DefaultSpecification
+import re
 
 
 class D38999Specification(DefaultSpecification):
@@ -39,6 +40,45 @@ class D38999Specification(DefaultSpecification):
             raise ValueError("Material is required to generate part code.")
 
         return f"D38999/{shell_type.code}{material.code}{shell_size.code}{contact_arrangement.code}{contact_type.code}{keying.code}"
+    
+    def parse_part_code(self, part_code: str, strict_mode: bool = False) -> Optional[D38999Connector]:
+        from connector_toolkit.standards.d38999.connector import D38999Connector
+        pattern = r'^(?:D38999/)?(\d+)([A-Za-z]+)([A-Za-z])(\d+)([A-Za-z])([A-Za-z])$'
+        match = re.match(pattern, part_code)
+        if not match:
+            return None
+
+        shell_type_match = match.group(1)
+        material_match = match.group(2)
+        shell_size_match = match.group(3)
+        contact_arrangement_match = match.group(4)
+        contact_type_match = match.group(5)
+        keying_match = match.group(6)
+    
+        if strict_mode:
+            standard_connector = \
+                shell_types.contains(shell_type_match) and \
+                materials.contains(material_match) and \
+                shell_sizes.contains(shell_size_match) and \
+                contact_arrangement.contains(contact_arrangement_match) and \
+                contact_types.contains(contact_type_match) and \
+                keyings.contains(keying_match)
+            
+            if not standard_connector:
+                return None
+            
+        
+
+        return D38999Connector.from_parts(
+            part_number="",
+            shell_type=shell_types.get_by_code(shell_type_match, strict_mode=strict_mode),
+            material=materials.get_by_code(material_match, strict_mode=strict_mode),
+            shell_size=shell_sizes.get_by_code(shell_size_match, strict_mode=strict_mode),
+            contact_arrangement=contact_arrangement.get_by_code(contact_arrangement_match, strict_mode=strict_mode),
+            contact_type=contact_types.get_by_code(contact_type_match, strict_mode=strict_mode),
+            keying=keyings.get_by_code(keying_match, strict_mode=strict_mode)
+        )
+
 
     @classmethod
     def from_alias(cls, alias: str):
