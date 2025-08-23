@@ -1,7 +1,7 @@
 
-from connector_toolkit.builders.builder import ConnectorMapper
-from connector_toolkit.builders.d38999.specification import D38999_SPECIFICATION
-from connector_toolkit.builders.d38999.connector import D38999Connector
+from connector_toolkit.standards.orm import ConnectorMapper
+from connector_toolkit.standards.d38999.specification import D38999_SPECIFICATION
+from connector_toolkit.standards.d38999.connector import D38999Connector
 
 # We need this class because the Connector and Specification do not need to know about the database.
 # The purpose of the Connector is to hold Connector data, and the Specification provides the rules for that data.

@@ -19,13 +19,17 @@ connector_db = ConnectorDatabase(db_name="SampleDB")
 
 print("hello world")
 
-d38999_part = DBPart(part_number="12345", text_ens=["D38999","9-36P", "Cadmium Plated", "Receptacle", "Plug"])
+d38999_part = DBPart(part_number="12345", text_ens=["D38999","G","35","Socket" ,"N", "Cadmium Plated", "Receptacle", "Straight plug"])
 
-from connector_toolkit.builders import orm_mappers
+
+from connector_toolkit.standards import orm_mappers
 
 for mapper in orm_mappers.mappers:
     if mapper.can_parse_part(d38999_part):
         print(f"Using mapper: {mapper.__name__}")
-        # connector = mapper.build_connector(d38999_part)
-        # print(f"Built connector: {connector}")
+        connector = mapper.build_connector(d38999_part, allow_partial=True )
+        print(f"Built connector: {connector}")
+        print(connector.material)
+        print(connector.material == "Cadmium Plated")
+        print(connector.part_code)
         break

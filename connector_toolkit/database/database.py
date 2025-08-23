@@ -8,7 +8,7 @@ class ConnectorDatabase:
         self.connection = None
 
     def load_parts(self, part_list: List[DBPart]) -> None:
-        from connector_toolkit.builders import builders
+        from connector_toolkit.standards import builders
 
         print(builders)
         

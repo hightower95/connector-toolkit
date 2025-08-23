@@ -1,20 +1,31 @@
 
 class Connector:
     def __init__(self, part_number: str):
-        self.part_number = part_number
+        self._part_number = part_number
+        self._specification = None
 
     def get_part_code(self, minified=False, **kwargs):
-        if minified:
-            return self.minified_part_code
-        return self.part_code
+
+        if not self.specification:
+            raise ValueError("Specification is not set for this connector.")
+        else:
+            return self.specification.generate_part_code(self)
+    
+    @property
+    def part_number(self):
+        return self._part_number
+
+    @property
+    def specification(self):
+        return self._specification
 
     @property
     def part_code(self):
-        pass
+        return self.get_part_code(minified=False)
 
     @property
     def minified_part_code(self):
-        pass
+        return self.get_part_code(minified=True)
 
     @classmethod
     def from_dict(cls, part_number: str, *args, **data):
