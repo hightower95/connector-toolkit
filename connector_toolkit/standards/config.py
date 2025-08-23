@@ -74,7 +74,7 @@ class ConnectorPartAspect:
         return []
     
     def contains(self, name: str) -> bool:
-        return self.from_name(name) is not None
+        return self.get_by_code(name) is not None
     
 
 

@@ -56,14 +56,21 @@ class D38999Specification(DefaultSpecification):
         keying_match = match.group(6)
     
         if strict_mode:
+            shell_type_in_config = shell_types.contains(shell_type_match)
+            material_in_config = materials.contains(material_match)
+            shell_size_in_config = shell_sizes.contains(shell_size_match)
+            contact_arrangement_in_config = contact_arrangement.contains(contact_arrangement_match)
+            contact_type_in_config = contact_types.contains(contact_type_match)
+            keying_in_config = keyings.contains(keying_match)
+
             standard_connector = \
-                shell_types.contains(shell_type_match) and \
-                materials.contains(material_match) and \
-                shell_sizes.contains(shell_size_match) and \
-                contact_arrangement.contains(contact_arrangement_match) and \
-                contact_types.contains(contact_type_match) and \
-                keyings.contains(keying_match)
-            
+                shell_type_in_config and \
+                material_in_config and \
+                shell_size_in_config and \
+                contact_arrangement_in_config and \
+                contact_type_in_config and \
+                keying_in_config
+
             if not standard_connector:
                 return None
             

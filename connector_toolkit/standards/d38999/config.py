@@ -25,7 +25,7 @@ materials = ConnectorPartAspect(
 shell_sizes = ConnectorPartAspect(
     name="shell_size",
     values=[
-        AspectValue(name="G", code="A", alternative_names=["9"]),
+        AspectValue(name="G", code="G", alternative_names=["9"]),
     ]
 )
 
