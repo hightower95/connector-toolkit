@@ -30,6 +30,12 @@ class ConnectorMapper(ABC):
         # This is a dictionary of all the properties the connector can have, initialized to None
         connector_dict = cls.SPECIFICATION.get_aspect_dict()
 
+        # 1. Maybe we have a part code we can use?, not strict mode because we assume this connector has been used in the wild
+        for text_en in part.text_ens:
+            connector = cls.SPECIFICATION.from_part_code(text_en, strict_mode=False)
+            if connector:
+                return connector
+
         for aspect in cls.SPECIFICATION.aspects:
             aspect: ConnectorPartAspect
             relevant_text_en, relevant_aspect = aspect.get_relevant_text_en_and_aspect(part.text_ens)
@@ -54,6 +60,5 @@ class ConnectorMapper(ABC):
                     raise ValueError(f"Missing value for aspect {aspect.name} in part {part.part_number}")
 
         return cls.CONNECTOR_CLASS.from_dict(
-            part_number=part.part_number,
             **connector_dict
         )

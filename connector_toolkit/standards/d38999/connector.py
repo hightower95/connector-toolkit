@@ -10,8 +10,8 @@ class D38999Connector(Connector):
     Represents a D38999 connector with specific attributes and methods.
     """
 
-    def __init__(self, part_number: str):
-        super().__init__(part_number)
+    def __init__(self):
+        super().__init__()
         self._specification = D38999_SPECIFICATION
         self.shell_type: AspectValue = AspectValue.default()
         self.material: AspectValue = AspectValue.default()
@@ -19,20 +19,16 @@ class D38999Connector(Connector):
         self.contact_arrangement: AspectValue = AspectValue.default()
         self.contact_type: AspectValue = AspectValue.default()
         self.keying: AspectValue = AspectValue.default()
-    
-    def __repr__(self):
-        return f"D38999Connector(part_number={self.part_number}, material={self.material})"
-    
+        
     @classmethod
     def from_parts(cls,
-                   part_number: str,
                    shell_type: AspectValue,
                    material: AspectValue,
                    shell_size: AspectValue,
                    contact_arrangement: AspectValue,
                    contact_type: AspectValue,
                    keying: AspectValue) -> 'D38999Connector':
-        connector = cls(part_number)
+        connector = cls()
         connector.shell_type = shell_type
         connector.material = material
         connector.shell_size = shell_size

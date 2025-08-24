@@ -29,7 +29,7 @@ class D38999Specification(DefaultSpecification):
             return "D38999"
         return "D38999"
 
-    def generate_part_code(self, connector: D38999Connector) -> str:
+    def generate_part_code(self, connector: D38999Connector, minified: bool = False, minify_keying: bool = False, **kwargs) -> str:
         shell_type: AspectValue = connector.shell_type
         material: AspectValue = connector.material
         shell_size: AspectValue = connector.shell_size
@@ -38,12 +38,20 @@ class D38999Specification(DefaultSpecification):
         keying: AspectValue = connector.keying
         if not material:
             raise ValueError("Material is required to generate part code.")
+        
+        if minify_keying:
+            keying_str = "_"
+        else:
+            keying_str = keying.code
+        
+        if minified:
+            return f"D38999/{shell_type.code}_{shell_size.code}{contact_arrangement.code}{contact_type.code}{keying_str}"
+        else:
+            return f"D38999/{shell_type.code}{material.code}{shell_size.code}{contact_arrangement.code}{contact_type.code}{keying_str}"
 
-        return f"D38999/{shell_type.code}{material.code}{shell_size.code}{contact_arrangement.code}{contact_type.code}{keying.code}"
-    
-    def parse_part_code(self, part_code: str, strict_mode: bool = False) -> Optional[D38999Connector]:
+    def from_part_code(self, part_code: str, strict_mode: bool = False) -> Optional[D38999Connector]:
         from connector_toolkit.standards.d38999.connector import D38999Connector
-        pattern = r'^(?:D38999/)?(\d+)([A-Za-z]+)([A-Za-z])(\d+)([A-Za-z])([A-Za-z])$'
+        pattern = r'(?:D38999/)?(\d+)([A-Za-z]+)([A-Za-z])(\d+)([A-Za-z])([A-Za-z])'
         match = re.match(pattern, part_code)
         if not match:
             return None
@@ -74,10 +82,7 @@ class D38999Specification(DefaultSpecification):
             if not standard_connector:
                 return None
             
-        
-
         return D38999Connector.from_parts(
-            part_number="",
             shell_type=shell_types.get_by_code(shell_type_match, strict_mode=strict_mode),
             material=materials.get_by_code(material_match, strict_mode=strict_mode),
             shell_size=shell_sizes.get_by_code(shell_size_match, strict_mode=strict_mode),

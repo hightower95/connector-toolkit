@@ -20,12 +20,14 @@ class test_ConnectorPartAspect(unittest.TestCase):
     def test_get_relevant_text_en(self):
 
         text_ens = ["D38999-XYZ", "Cadmium Plated", "Receptacle"]
-        relevant_text = self.aspect.get_relevant_text_en_and_aspect(text_ens)
+        relevant_text, aspect = self.aspect.get_relevant_text_en_and_aspect(text_ens)
         self.assertEqual(relevant_text, "Cadmium Plated")
+        self.assertEqual(aspect, self.cadmium)
 
         text_ens_no_match = ["D38999-XYZ", "Receptacle"]
-        relevant_text_no_match = self.aspect.get_relevant_text_en_and_aspect(text_ens_no_match)
+        relevant_text_no_match, aspect = self.aspect.get_relevant_text_en_and_aspect(text_ens_no_match)
         self.assertIsNone(relevant_text_no_match)
+        self.assertIsNone(aspect)
 
     def test_from_name(self):
         self.assertEqual(self.aspect.from_name("Cadmium"), self.cadmium)

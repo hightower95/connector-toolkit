@@ -1,6 +1,6 @@
 from typing import List, Dict, Optional
 from connector_toolkit.standards.config import ConnectorPartAspect
-
+from abc import ABC, abstractmethod
 
 class DefaultSpecification:
     def __init__(self, name: str):
@@ -23,8 +23,13 @@ class DefaultSpecification:
         return {aspect.name: None for aspect in self.aspects}
 
     def generate_part_code(self, **kwargs) -> str:
-        raise NotImplementedError("Subclasses must implement this method.")
+        return ""
+
+    def get_part_code(self, connector, minified=False, minify_keying=False, **kwargs) -> str:
+        return self.generate_part_code(**kwargs)
     
+    def from_part_code(self, part_code: str, strict_mode: bool = False):
+        return None
 
     # Alias Methods
     @classmethod
@@ -37,3 +42,4 @@ class DefaultSpecification:
     def list_manufacturers(self) -> List[str]:
         return []
     
+DEFAULT_SPECIFICATION = DefaultSpecification("Default")

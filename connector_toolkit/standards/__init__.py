@@ -2,6 +2,7 @@
 from connector_toolkit.standards.d38999.mapper import D38999Mapper
 from connector_toolkit.standards.orm import ConnectorMapper
 from connector_toolkit.standards.config import ConnectorPartAspect, AspectValue
+from typing import Optional
 
 def _assert_lowercase_config(aspect: ConnectorPartAspect):
     for value in aspect.values:
@@ -38,6 +39,18 @@ class ORM_Mappers:
         assert_config_not_conflicted(mapper)
 
         self.mappers.append(mapper)
+
+    def get_mapper_by_specification(self, specification) -> Optional[ConnectorMapper]:
+        for mapper in self.mappers:
+            if mapper.SPECIFICATION == specification:
+                return mapper
+        return None
+
+    def get_mapper_by_part(self, part) -> Optional[ConnectorMapper]:
+        for mapper in self.mappers:
+            if mapper.can_parse_part(part):
+                return mapper
+        return None
 
 orm_mappers = ORM_Mappers()
 

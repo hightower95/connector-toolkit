@@ -18,6 +18,28 @@ class test_mapper_registration(unittest.TestCase):
 
         self.assertIn(D38999Mapper, orm_mappers.mappers, "D38999Mapper is not registered in orm_mappers")
 
+    def test_get_mapper_by_specification(self):
+        from connector_toolkit.standards import orm_mappers
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.standards.d38999.specification import D38999Specification
+
+        mapper = orm_mappers.get_mapper_by_specification(D38999Mapper.SPECIFICATION)
+        self.assertIsNotNone(mapper, "Mapper for D38999Specification not found")
+        self.assertEqual(mapper, D38999Mapper, "Retrieved mapper does not match D38999Mapper")
+        self.assertIsInstance(mapper.SPECIFICATION, D38999Specification, "Mapper's specification is not an instance of D38999Specification")
+
+    def test_get_mapper_by_part(self):
+        from connector_toolkit.standards import orm_mappers
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.database.database_part import DBPart
+        from connector_toolkit.standards.d38999.specification import D38999Specification
+
+        part = DBPart(part_number="12345", text_ens=["D38999"])
+        mapper = orm_mappers.get_mapper_by_part(part)
+        self.assertIsNotNone(mapper, "Mapper for given part not found")
+        self.assertEqual(mapper, D38999Mapper, "Retrieved mapper does not match D38999Mapper")
+        self.assertIsInstance(mapper.SPECIFICATION, D38999Specification, "Mapper's specification is not an instance of D38999Specification")
+
 
 class test_specification(unittest.TestCase):
     def test_specification(self):
@@ -61,7 +83,7 @@ class test_specification(unittest.TestCase):
         from connector_toolkit.standards.d38999.connector import D38999Connector
 
         spec = D38999Specification()
-        connector = D38999Connector(part_number="12345")
+        connector = D38999Connector()
 
         for aspect in spec.aspects:
             self.assertTrue(hasattr(connector, aspect.name), f"Connector is missing aspect '{aspect.name}'")
@@ -76,7 +98,7 @@ class test_specification(unittest.TestCase):
 
 
         part_code = "D38999/26WG35SN"
-        connector = D38999_SPECIFICATION.parse_part_code(part_code, strict_mode=True)
+        connector = D38999_SPECIFICATION.from_part_code(part_code, strict_mode=True)
 
         # self.assertIsInstance(connector, D38999Connector)
         self.assertIsNotNone(connector, "Failed to parse part code in strict mode.")
@@ -90,33 +112,102 @@ class test_specification(unittest.TestCase):
 
         self.assertEqual(connector.get_part_code(), part_code)
 
+
 class test_createFromPart(unittest.TestCase):
-    def test_createFromPart(self):
+    def setUp(self):
         from connector_toolkit.standards import orm_mappers
         from connector_toolkit.database.database_part import DBPart
+        self.part_a = DBPart(part_number="12345", text_ens=["D38999","G","35","Socket" ,"N", "Cadmium Plated", "Jam nut receptacle"])
+        self.part_b = DBPart(part_number="12346", text_ens=["D38999","G","35","Pin" ,"A", "Electroless Nickel", "wall mount"])
+        self.part_c = DBPart(part_number="12347", text_ens=["D38999","G","35","Socket" ,"N", "Electroless Nickel", "Straight plug"])
+        self.part_d = DBPart(part_number="12348", text_ens=["D38999","G","35","Less Socket Contacts" ,"A", "Cadmium Plated", "Straight plug"])
+        self.part_e = DBPart(part_number="12345", text_ens=["D38999","G","35","Socket" ,"N", "Cadmium Plated", "Straight plug"])
+
+        self.mapper = orm_mappers.get_mapper_by_part(self.part_a)
+
+    def test_createFromPart(self):
+        # from connector_toolkit.standards import orm_mappers
+        # from connector_toolkit.database.database_part import DBPart
         from connector_toolkit import Connector
         from connector_toolkit.standards.d38999.connector import D38999Connector
         from connector_toolkit.standards.d38999.mapper import D38999Mapper
 
-        d38999_part = DBPart(part_number="12345", text_ens=["D38999","G","35","Socket" ,"N", "Cadmium Plated", "Straight plug"])
+        d38999_part = self.part_e
 
-        for mapper in orm_mappers.mappers:
-            if mapper.can_parse_part(d38999_part):
-                self.assertEqual(mapper, D38999Mapper)
-                connector = mapper.build_connector(d38999_part)
-                self.assertIsInstance(connector, Connector)
-                self.assertIsInstance(connector, D38999Connector)
+        self.assertTrue(self.mapper.can_parse_part(d38999_part))
+        self.assertEqual(self.mapper, D38999Mapper)
+        connector = self.mapper.build_connector(d38999_part)
+        self.assertIsInstance(connector, Connector)
+        self.assertIsInstance(connector, D38999Connector)
 
-                self.assertEqual(connector.part_number, "12345")
+        self.assertEqual(connector.shell_type, "Straight plug")
+        self.assertEqual(connector.material, "Cadmium Plated")
+        self.assertEqual(connector.shell_size, "G")
+        self.assertEqual(connector.contact_arrangement, "35")
+        self.assertEqual(connector.contact_type, "Socket")
+        self.assertEqual(connector.keying, "N")
 
-                self.assertEqual(connector.shell_type, "Straight plug")
-                self.assertEqual(connector.material, "Cadmium Plated")
-                self.assertEqual(connector.shell_size, "G")
-                self.assertEqual(connector.contact_arrangement, "35")
-                self.assertEqual(connector.contact_type, "Socket")
-                self.assertEqual(connector.keying, "N")
+        self.assertEqual("W" in connector.get_part_code(), True)
+        pass
 
-                self.assertEqual("W" in connector.get_part_code(), True)
+    def test_part_code_generation(self):
+        
+        conn_a = self.mapper.build_connector(self.part_a)
+        part_code_a = conn_a.get_part_code()
+        self.assertEqual(part_code_a, "D38999/24WG35SN")
+        part_code_a_minified = conn_a.get_part_code(minified=True)
+        self.assertEqual(part_code_a_minified, "D38999/24_G35SN")
+
+        conn_b = self.mapper.build_connector(self.part_b)
+        part_code_b = conn_b.get_part_code()
+        self.assertEqual(part_code_b, "D38999/20FG35PA")
+
+        conn_c = self.mapper.build_connector(self.part_c)
+        part_code_c = conn_c.get_part_code()
+        self.assertEqual(part_code_c, "D38999/26FG35SN")
+
+        conn_d = self.mapper.build_connector(self.part_d)
+        part_code_d = conn_d.get_part_code()
+        self.assertEqual(part_code_d, "D38999/26WG35BA")
+
+    def test_generate_connector_part_code_in_text_ens(self):
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.database.database_part import DBPart
+
+        part = DBPart(part_number="12345", text_ens=["D38999","D38999/24WG35SN"])
+        connector = self.mapper.build_connector(part)
+
+        self.assertIsNotNone(connector)
+        self.assertEqual(connector.get_part_code(), "D38999/24WG35SN")
+
+        connector_a = self.mapper.build_connector(self.part_a)
+        self.assertIsNotNone(connector_a)
+        self.assertEqual(connector_a, connector)
+
+    def test_generate_connector_part_code_in_text_ens_conflicting_info(self):
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.database.database_part import DBPart
+
+        part = DBPart(part_number="12345", text_ens=["D38999","D38999/24WG35SN", "Pin"])
+        # Right now we silently ignore the conflicting info 
+        connector = self.mapper.build_connector(part)
+
+        self.assertIsNotNone(connector)
+        self.assertEqual(connector.get_part_code(), "D38999/24WG35SN")
+
+        connector_a = self.mapper.build_connector(self.part_a)
+        self.assertIsNotNone(connector_a)
+        self.assertEqual(connector_a, connector)
+
+    def test_part_code_generation_minifying(self):
+        conn_a = self.mapper.build_connector(self.part_a)
+
+        part_code_a = conn_a.get_part_code()
+        self.assertEqual(part_code_a, "D38999/24WG35SN")
+        part_code_a_minified = conn_a.get_part_code(minified=True)
+        self.assertEqual(part_code_a_minified, "D38999/24_G35SN")
+        part_code_a_minified_keying = conn_a.get_part_code(minified=True, minify_keying=True)
+        self.assertEqual(part_code_a_minified_keying, "D38999/24_G35S_")
 
     def test_get_opposite_connector(self):
         pass
