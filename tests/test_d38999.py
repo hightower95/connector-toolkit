@@ -211,3 +211,47 @@ class test_createFromPart(unittest.TestCase):
 
     def test_get_opposite_connector(self):
         pass
+
+class test_amphenol_tvs_alias(unittest.TestCase):
+    def test_alias_discovery(self):
+        from connector_toolkit.standards.d38999.alias_configs import AmphenolTVS
+        from connector_toolkit.standards.d38999.specification import D38999_SPECIFICATION
+
+        self.assertIn(AmphenolTVS.name, D38999_SPECIFICATION.supported_aliases)
+
+        alias = D38999_SPECIFICATION.get_alias(AmphenolTVS.name)
+        self.assertIsNotNone(alias)
+        self.assertTrue(hasattr(alias, "generate_alias_from_connector"))
+        self.assertTrue(hasattr(alias, "generate_connector_from_alias"))
+
+    def test_create_alias(self):
+        from connector_toolkit.standards.d38999.alias_configs import AmphenolTVS
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.database.database_part import DBPart
+
+        part = DBPart(part_number="12345", text_ens=["D38999","G","35","Socket" ,"N", "Cadmium Plated", "Straight plug"])
+        mapper = D38999Mapper()
+        connector = mapper.build_connector(part)
+
+        alias = AmphenolTVS.generate_alias_from_connector(connector)
+
+        self.assertIsNotNone(alias)
+        # self.assertEqual(alias, "DMS-35S-20-6SN")
+
+    def test_connector_from_alias(self):
+        from connector_toolkit.standards.d38999.alias_configs import AmphenolTVS
+        from connector_toolkit.standards.d38999.mapper import D38999Mapper
+        from connector_toolkit.database.database_part import DBPart
+        from connector_toolkit.standards.d38999.connector import D38999Connector
+
+        alias = "TVS06RW-21-35SN"
+        connector = AmphenolTVS.generate_connector_from_alias(alias)
+
+        self.assertIsNotNone(connector)
+        self.assertIsInstance(connector, D38999Connector)
+        self.assertEqual(connector.shell_type.name, "Straight plug")
+        self.assertEqual(connector.material.name, "Cadmium")
+        self.assertEqual(connector.shell_size.name, "G")
+        self.assertEqual(connector.contact_arrangement.name, "35")
+        self.assertEqual(connector.contact_type.name, "Socket")
+        self.assertEqual(connector.keying.name, "N")

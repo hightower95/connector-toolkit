@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
      from connector_toolkit.standards.d38999.connector import D38999Connector
+     from connector_toolkit.standards.config import AliasConfig
 
 
 from connector_toolkit.connector import Connector
@@ -9,6 +10,7 @@ from connector_toolkit.standards.config import AspectValue
 from connector_toolkit.standards.d38999.config import materials, shell_sizes, contact_types, contact_arrangement, keyings, shell_types
 from connector_toolkit.standards.default_specification import DefaultSpecification
 import re
+from connector_toolkit.standards.d38999.alias_configs import D38999_ALIASES
 
 
 class D38999Specification(DefaultSpecification):
@@ -24,11 +26,7 @@ class D38999Specification(DefaultSpecification):
 
         self._aspects = [self.shell_type, self.material, self.shell_size, self.contact_arrangement, self.contact_type, self.keying]
 
-    def get_alias(self, manufacturer) -> str:
-        if manufacturer == "Amphenol":
-            return "D38999"
-        return "D38999"
-
+    
     def generate_part_code(self, connector: D38999Connector, minified: bool = False, minify_keying: bool = False, **kwargs) -> str:
         shell_type: AspectValue = connector.shell_type
         material: AspectValue = connector.material
@@ -90,13 +88,39 @@ class D38999Specification(DefaultSpecification):
             contact_type=contact_types.get_by_code(contact_type_match, strict_mode=strict_mode),
             keying=keyings.get_by_code(keying_match, strict_mode=strict_mode)
         )
+    
+    def from_aspect_codes(self, **codes) -> Optional[D38999Connector]:
+        from connector_toolkit.standards.d38999.connector import D38999Connector
+        return D38999Connector.from_parts(
+            shell_type=shell_types.get_by_code(codes.get("shell_type", ""), strict_mode=True),
+            material=materials.get_by_code(codes.get("material", ""), strict_mode=True),
+            shell_size=shell_sizes.get_by_code(codes.get("shell_size", ""), strict_mode=True),
+            contact_arrangement=contact_arrangement.get_by_code(codes.get("contact_arrangement", ""), strict_mode=True),
+            contact_type=contact_types.get_by_code(codes.get("contact_type", ""), strict_mode=True),
+            keying=keyings.get_by_code(codes.get("keying", ""), strict_mode=True)
+        )
 
+    @property
+    def supported_aliases(self) -> list[str]:
+        return [alias.name for alias in D38999_ALIASES]
 
-    @classmethod
-    def from_alias(cls, alias: str):
-        if "D38999" in alias:
-            return cls()
+    def from_alias(self, alias: str) -> Optional[D38999Connector]:
+        for alias in D38999_ALIASES:
+            connector = alias.generate_connector_from_alias(alias)
+            if connector:
+                return connector
+        
         return None
+
+    def get_alias(self, manufacturer: str) -> Optional[AliasConfig]:
+        alias_to_use = None
+        for alias in D38999_ALIASES:
+            if alias.name == manufacturer:
+                return alias
+        
+        return None
+    
+    
 
     def __str__(self):
         return f"D38999 Specification: {self.material}"

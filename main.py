@@ -37,6 +37,11 @@ for mapper in orm_mappers.mappers:
         break
 
 from connector_toolkit.standards.d38999.specification import D38999Specification
-print(D38999Specification().parse_part_code("D38999/26WA35SN", strict_mode=False))
-print(D38999Specification().parse_part_code("D38999/26QA35SN", strict_mode=False))
-print(D38999Specification().parse_part_code("D38999/26QA35SN", strict_mode=True))
+print(D38999Specification().from_part_code("D38999/26WG35SN", strict_mode=False))
+print(D38999Specification().from_part_code("D38999/26QG35SN", strict_mode=False))
+print(D38999Specification().from_part_code("D38999/26QG35SN", strict_mode=True))
+
+from connector_toolkit.standards.d38999.alias_configs import AmphenolTVS
+
+alias = AmphenolTVS.generate_alias_from_connector(connector)
+print(connector, alias)

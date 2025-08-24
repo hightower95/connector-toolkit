@@ -1,6 +1,11 @@
+from __future__ import annotations
+from typing import Optional, List, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from connector_toolkit.connector import Connector
 
 from dataclasses import dataclass, field
-from typing import Optional, List
+from abc import ABC, abstractmethod
 
 @dataclass(frozen=True, kw_only=True)
 class AspectValue:
@@ -76,6 +81,18 @@ class ConnectorPartAspect:
     def contains(self, name: str) -> bool:
         return self.get_by_code(name) is not None
     
+
+
+class AliasConfig(ABC):
+    name: str
+
+    @abstractmethod
+    def generate_alias_from_connector(self, connector) -> Optional[str]:
+        pass
+
+    @abstractmethod
+    def generate_connector_from_alias(self, alias: str) -> Connector:
+        pass
 
 
 # Example of a ConnectorPartAspect for materials

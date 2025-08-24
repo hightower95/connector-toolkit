@@ -38,6 +38,10 @@ class D38999Connector(Connector):
         return connector
 
     @classmethod
+    def from_aspect_codes(cls,**codes) -> 'D38999Connector':
+        return D38999_SPECIFICATION.from_aspect_codes(**codes)
+
+    @classmethod
     def from_part_code(cls, part_code: str, strict_mode: bool = False) -> Optional['D38999Connector']:
         # In strict mode, we expect the aspects within the part code to strictly match the standard values. For specialist applications strict mode
         # will likely rejected these 'exotic' values.
